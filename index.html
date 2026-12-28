@@ -114,426 +114,6 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-          <button type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-teal-600/25 transition-all cursor-pointer">
-            เข้าสู่ระบบบันทึกข้อมูล
-          </button>
-          <a href="https://praetinee.github.io/JanWorkspace/" class="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200 text-slate-700 font-medium text-sm transition-all shrink-0">
-            <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6" />
-            </svg>
-            <span>Workspace</span>
-          </a>
-        </div>
-
-        <p class="text-center text-xs text-slate-400">
-          ข้อมูลของแต่ละแผนกจะถูกจัดเก็บแยกชีตอัตโนมัติบน Google Sheets
-        </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN APPLICATION ==================== -->
-  <div id="main-app" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand & Active Department -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7.5 3.75h15A2.25 2.25 0 0021.75 16.5v-9a2.25 2.25 0 00-2.25-2.25h-15A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">ทะเบียนผู้ป่วย PM2.5</h1>
-              <span id="header-dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
-                OPD
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 hidden sm:block">ระบบบันทึกและติดตามผู้ป่วยที่คาดว่าได้รับผลกระทบจากฝุ่น PM2.5</p>
-          </div>
-        </div>
-
-        <!-- Right Controls -->
-        <div class="flex items-center gap-2">
-          <!-- Connection Status / Settings Button -->
-          <button id="open-settings-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700" title="ตั้งค่าการเชื่อมต่อ Google Sheet">
-            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span id="conn-label" class="hidden sm:inline">โหมดทดสอบ (Local)</span>
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </button>
-
-          <!-- Logout / Switch Dept -->
-          <button id="logout-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-            </svg>
-            <span class="hidden sm:inline">เปลี่ยนแผนก / ออก</span>
-          </button>
-
-          <!-- Workspace Redirect Button -->
-          <a href="https://praetinee.github.io/JanWorkspace/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition-all">
-            <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6" />
-            </svg>
-            <span>Workspace</span>
-          </a>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <!-- Quick Setup Banner (Visible only in Local Mode) -->
-      <div id="local-mode-banner" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-            </svg>
-          </div>
-          <div class="text-sm text-amber-900">
-            <p class="font-semibold">ขณะนี้ใช้งานในโหมดทดสอบ (บันทึกในเครื่องชั่วคราว)</p>
-            <p class="text-xs text-amber-700 mt-0.5">สามารถทดลองใช้งานและดึงค่า PM2.5 ได้ทันที หากต้องการให้บันทึกตรงลง Google Sheet อัตโนมัติ ให้กดปุ่มตั้งค่าด้านขวาเพื่อคัดลอกโค้ด Apps Script</p>
-          </div>
-        </div>
-        <button id="banner-settings-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-all cursor-pointer">
-          ตั้งค่า Google Sheet
-        </button>
-      </div>
-
-      <!-- Summary Stats Cards -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">บันทึกทั้งหมด (<span class="stat-dept-name">OPD</span>)</p>
-          <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">ผู้ป่วยวันนี้</p>
-          <p id="stat-today" class="text-2xl sm:text-3xl font-bold text-teal-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">Admit (รับไว้รักษา)</p>
-          <p id="stat-admit" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">Discharge (กลับบ้าน)</p>
-          <p id="stat-discharge" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
-        </div>
-      </section>
-
-      <!-- Navigation Tabs -->
-      <div class="flex bg-slate-200/70 p-1.5 rounded-2xl max-w-md">
-        <button id="tab-form-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm cursor-pointer flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-          บันทึกข้อมูลใหม่
-        </button>
-        <button id="tab-history-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          ข้อมูลย้อนหลัง
-        </button>
-      </div>
-
-      <!-- ==================== TAB 1: NEW PATIENT FORM ==================== -->
-      <section id="tab-form-panel" class="animate-fade-in">
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-800">แบบฟอร์มบันทึกผู้ป่วยที่ได้รับผลกระทบจาก PM2.5</h2>
-              <p class="text-xs text-slate-500">แผนกที่บันทึก: <span class="font-semibold text-teal-700 stat-dept-name">OPD</span></p>
-            </div>
-            <span class="text-xs text-slate-400">* กรุณากรอกข้อมูลให้ครบถ้วน</span>
-          </div>
-
-          <form id="patient-form" class="p-6 space-y-6">
-            <!-- Row 1: Date & Auto PM2.5 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-              <!-- Date -->
-              <div>
-                <label for="f-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  วันที่รับบริการ <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  id="f-date"
-                  required
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-medium bg-white"
-                />
-                <p class="text-xs text-slate-400 mt-1.5">ค่าเริ่มต้นเป็นวันปัจจุบัน สามารถเลือกวันย้อนหลังได้</p>
-              </div>
-
-              <!-- Auto PM2.5 Card -->
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="f-pm25" class="block text-sm font-semibold text-slate-700">
-                    ค่า PM2.5 เฉลี่ยประจำวัน (µg/m³)
-                  </label>
-                  <button type="button" id="refresh-pm25-btn" class="text-xs text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1 cursor-pointer">
-                    <svg id="pm25-spin-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                    </svg>
-                    ดึงค่าใหม่
-                  </button>
-                </div>
-                <div id="pm25-box" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-300 bg-slate-50 transition-colors">
-                  <input
-                    type="number"
-                    step="0.1"
-                    id="f-pm25"
-                    placeholder="กำลังดึงข้อมูล..."
-                    class="w-28 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                  <div class="flex-1 min-w-0">
-                    <div id="pm25-level-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
-                      รอข้อมูล...
-                    </div>
-                    <p id="pm25-source-text" class="text-[11px] text-slate-500 truncate mt-0.5">กำลังเชื่อมต่อชีต PM2.5...</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <hr class="border-slate-100" />
-
-            <!-- Row 2: HN & Full Name -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div>
-                <label for="f-hn" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  HN (เลขประจำตัว รพ.) <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="f-hn"
-                  required
-                  placeholder="เช่น 65001234"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-semibold tracking-wide"
-                />
-                <!-- Smart HN Duplicate / History Alert -->
-                <div id="hn-helper-box" class="hidden mt-2 p-2.5 rounded-xl text-xs"></div>
-              </div>
-
-              <div class="md:col-span-2">
-                <label for="f-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  ชื่อ - นามสกุล <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="f-name"
-                  required
-                  placeholder="เช่น นายสมชาย ใจดี"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                />
-              </div>
-            </div>
-
-            <!-- Row 3: Age & Phone -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label for="f-age" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  อายุ (ปี) <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  id="f-age"
-                  min="0"
-                  max="150"
-                  required
-                  placeholder="เช่น 45"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                />
-              </div>
-
-              <div>
-                <label for="f-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  เบอร์โทรศัพท์ <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  id="f-phone"
-                  required
-                  placeholder="เช่น 081-234-5678"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                />
-              </div>
-            </div>
-
-            <!-- Row 4: ICD-10 Diagnosis Code -->
-            <div>
-              <label for="f-icd10" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                รหัสโรคที่หมอวินิจฉัย (ICD-10) <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="f-icd10"
-                required
-                placeholder="พิมพ์รหัสโรค เช่น Z58.1, J45.9, J44.1 หรือคลิกเลือกได้หลายโรคด้านล่าง"
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-medium"
-              />
-              <!-- Quick-pick common PM2.5 ICD-10 chips (เลือกได้หลายโรค กดซ้ำเพื่อยกเลิก) -->
-              <div class="mt-2.5 flex flex-wrap gap-1.5" id="icd10-chips">
-                <button type="button" data-code="Z58.1 (Exposure to air pollution)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">Z58.1 สัมผัสมลพิษอากาศ</button>
-                <button type="button" data-code="J45.9 (Asthma)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J45.9 หอบหืด</button>
-                <button type="button" data-code="J44.1 (COPD with exacerbation)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J44.1 COPD กำเริบ</button>
-                <button type="button" data-code="J06.9 (Acute URI)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J06.9 ทางเดินหายใจส่วนบน</button>
-                <button type="button" data-code="J20.9 (Acute bronchitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J20.9 หลอดลมอักเสบ</button>
-                <button type="button" data-code="J30.4 (Allergic rhinitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J30.4 ภูมิแพ้จมูก</button>
-                <button type="button" data-code="H10.9 (Conjunctivitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">H10.9 เยื่อบุตาอักเสบ</button>
-                <button type="button" data-code="L50.9 (Urticaria)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">L50.9 ลมพิษ/ผื่นแพ้</button>
-                <button type="button" data-code="I20-I25 (IHD)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">I20-I25 หัวใจขาดเลือด</button>
-              </div>
-            </div>
-
-            <!-- Row 5: Admit or Discharge -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-2">
-                สถานะการรักษา (Admit / Discharge) <span class="text-rose-500">*</span>
-              </label>
-              <div class="grid grid-cols-2 gap-3 max-w-md">
-                <label class="cursor-pointer">
-                  <input type="radio" name="f-status" value="Discharge" class="peer sr-only" checked />
-                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition-all">
-                    <p class="font-bold text-slate-700 peer-checked:text-emerald-800">Discharge</p>
-                    <p class="text-xs text-slate-500 mt-0.5">จำหน่าย / กลับบ้าน</p>
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="f-status" value="Admit" class="peer sr-only" />
-                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 text-center transition-all">
-                    <p class="font-bold text-slate-700 peer-checked:text-rose-800">Admit</p>
-                    <p class="text-xs text-slate-500 mt-0.5">รับไว้รักษาใน รพ.</p>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <!-- Submit Buttons -->
-            <div class="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
-              <button type="button" id="reset-form-btn" class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
-                ล้างแบบฟอร์ม
-              </button>
-              <button type="submit" id="submit-btn" class="px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-teal-600/20 flex items-center gap-2 transition-all cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                <span>บันทึกข้อมูล</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: HISTORY (READ-ONLY BY DEFAULT) ==================== -->
-      <section id="tab-history-panel" class="hidden animate-fade-in space-y-4">
-        <!-- Filters Bar -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-            <!-- Search -->
-            <div class="relative flex-1">
-              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-              <input
-                type="text"
-                id="search-input"
-                placeholder="ค้นหา HN, ชื่อ-นามสกุล, รหัสโรค..."
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-            </div>
-            <!-- Date filter -->
-            <input
-              type="date"
-              id="filter-date"
-              title="กรองตามวันที่"
-              class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
-            />
-            <!-- Status filter -->
-            <select id="filter-status" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-              <option value="ALL">สถานะทั้งหมด</option>
-              <option value="Admit">Admit เท่านั้น</option>
-              <option value="Discharge">Discharge เท่านั้น</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="clear-filters-btn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
-              ล้างตัวกรอง
-            </button>
-            <button id="sync-history-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 flex items-center gap-1.5 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-              </svg>
-              รีเฟรช
-            </button>
-            <button id="export-csv-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white flex items-center gap-1.5 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-              CSV
-            </button>
-          </div>
-        </div>
-
-        <!-- Read-only info strip -->
-        <div class="flex items-center justify-between px-1 text-xs text-slate-500">
-          <span class="flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-            คลิกที่รายการเพื่อเปิดดูรายละเอียดแบบ <strong>อ่านอย่างเดียว (Read-Only)</strong> หากต้องการแก้ไขให้กดปุ่ม "แก้ไขข้อมูล" ด้านใน
-          </span>
-          <span id="history-count-label" class="font-semibold text-slate-600">0 รายการ</span>
-        </div>
-
-        <!-- Records Table / List Container -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
-                  <th class="py-3.5 px-4">วันที่</th>
-                  <th class="py-3.5 px-4">HN</th>
-                  <th class="py-3.5 px-4">ชื่อ - นามสกุล</th>
-                  <th class="py-3.5 px-4 hidden sm:table-cell">อายุ</th>
-                  <th class="py-3.5 px-4 hidden md:table-cell">รหัสโรค</th>
-                  <th class="py-3.5 px-4">สถานะ</th>
-                  <th class="py-3.5 px-4">PM2.5</th>
-                  <th class="py-3.5 px-4 text-right">รายละเอียด</th>
-                </tr>
-              </thead>
-              <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm">
-                <!-- Rendered by JS -->
-              </tbody>
-            </table>
-          </div>
-          <!-- Empty State -->
-          <div id="history-empty" class="hidden py-14 px-6 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-              </svg>
-            </div>
-            <p class="font-semibold text-slate-600">ยังไม่มีข้อมูลผู้ป่วยในแผนกนี้</p>
-            <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนเงื่อนไขการค้นหา หรือไปที่แท็บ "บันทึกข้อมูลใหม่"</p>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ==================== READ-ONLY / EDIT RECORD MODAL ==================== -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-fade-in">
-      <!-- Modal Header -->
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
           <button type="submit" id="login-submit-btn" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-teal-600/25 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait">
             เข้าสู่ระบบบันทึกข้อมูล
           </button>
@@ -549,6 +129,111 @@
           <span>ตรวจสอบสิทธิ์ผ่าน Google Apps Script</span>
           <button type="button" id="login-settings-btn" class="text-teal-600 hover:text-teal-800 font-semibold underline underline-offset-2 cursor-pointer">
             ตั้งค่า Google Sheet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- ==================== READ-ONLY / EDIT RECORD MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-fade-in">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">รายละเอียดข้อมูลผู้ป่วย</h3>
+          <span id="modal-mode-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+            🔒 อ่านอย่างเดียว (Read-Only)
+          </span>
+        </div>
+        <button id="close-detail-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="edit-record-form" class="p-6 space-y-4">
+        <input type="hidden" id="m-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="m-date" class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับบริการ</label>
+            <input type="date" id="m-date" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="m-pm25" class="block text-xs font-semibold text-slate-600 mb-1">ค่า PM2.5 เฉลี่ย (µg/m³)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" step="0.1" id="m-pm25" disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <span id="m-pm25-badge" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="m-hn" class="block text-xs font-semibold text-slate-600 mb-1">HN</label>
+            <input type="text" id="m-hn" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="m-name" class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล</label>
+            <input type="text" id="m-name" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="m-age" class="block text-xs font-semibold text-slate-600 mb-1">อายุ (ปี)</label>
+            <input type="number" id="m-age" min="0" max="150" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="m-phone" class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์</label>
+            <input type="tel" id="m-phone" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="m-icd10" class="block text-xs font-semibold text-slate-600 mb-1">รหัสโรคที่วินิจฉัย (ICD-10)</label>
+            <input type="text" id="m-icd10" required disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="m-status" class="block text-xs font-semibold text-slate-600 mb-1">สถานะการรักษา</label>
+            <select id="m-status" disabled class="modal-field w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="Discharge">Discharge</option>
+              <option value="Admit">Admit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-400 border-t border-slate-100">
+          <span id="m-meta-created">บันทึกเมื่อ: -</span>
+          <span id="m-meta-updated">แก้ไขล่าสุด: -</span>
+        </div>
+
+        <!-- Action Buttons: Read-Only Mode -->
+        <div id="modal-readonly-actions" class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" id="modal-close-btn-2" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            ปิดหน้าต่าง
+          </button>
+          <button type="button" id="enable-edit-btn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+            </svg>
+            แก้ไขข้อมูล
+          </button>
+        </div>
+
+        <!-- Action Buttons: Edit Mode -->
+        <div id="modal-edit-actions" class="hidden pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" id="cancel-edit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" id="save-edit-btn" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>บันทึกการแก้ไข</span>
           </button>
         </div>
       </form>
@@ -662,8 +347,8 @@
      * ============================================================================
      */
     const GAS_CODE_TEMPLATE = `// ===== โค้ด Google Apps Script สำหรับระบบบันทึกผู้ป่วย PM2.5 =====
-// รหัสผ่านเข้าใช้งานถูกเก็บและตรวจสอบที่ฝั่ง Server เท่านั้น (ไม่แสดงในไฟล์ HTML)
-const ACCESS_PASSCODE = '11130';
+// กรุณากำหนดรหัสผ่านเจ้าหน้าที่ตรงบรรทัดด้านล่างนี้ (ไม่แสดงรหัสจริงในไฟล์ HTML)
+const ACCESS_PASSCODE = 'ใส่รหัสผ่านที่ต้องการ';
 
 const PM25_SPREADSHEET_ID = '${PM25_SHEET_ID}';
 const PM25_DAILY_SHEET_NAME = 'Daily PM2.5';
@@ -1282,69 +967,6 @@ function jsonResponse(obj) {
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       showToast('เซสชันหมดอายุหรือรหัสผ่านไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่', 'error');
-    }
-          throw new Error(json.error || 'ไม่สามารถโหลดข้อมูลจาก Google Sheet ได้');
-        } catch (err) {
-          showToast('โหลดจาก Google Sheet ไม่สำเร็จ แสดงข้อมูลล่าสุดในเครื่องแทน', 'warning');
-        }
-      }
-      // Fallback / Local Mode
-      const all = loadLocalRecordsAll();
-      state.records = all[dept] || [];
-      renderDashboardAndHistory();
-    }
-
-    async function createRecord(record) {
-      const gasUrl = getGasUrl();
-      const nowStr = getNowTimestamp();
-      const newRec = {
-        ...record,
-        id: 'PM-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        dept: state.currentDept,
-        createdAt: nowStr,
-        updatedAt: nowStr,
-      };
-
-      if (gasUrl) {
-        const res = await fetch(gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'create', dept: state.currentDept, record: newRec }),
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'บันทึกลง Google Sheet ไม่สำเร็จ');
-        if (json.createdAt) newRec.createdAt = json.createdAt;
-        if (json.updatedAt) newRec.updatedAt = json.updatedAt;
-      }
-
-      state.records.unshift(newRec);
-      saveLocalRecordsForDept(state.currentDept, state.records);
-      renderDashboardAndHistory();
-      return newRec;
-    }
-
-    async function updateRecord(updatedRec) {
-      const gasUrl = getGasUrl();
-      const nowStr = getNowTimestamp();
-      updatedRec.updatedAt = nowStr;
-
-      if (gasUrl) {
-        const res = await fetch(gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'update', dept: state.currentDept, record: updatedRec }),
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'อัปเดตข้อมูลบน Google Sheet ไม่สำเร็จ');
-        if (json.updatedAt) updatedRec.updatedAt = json.updatedAt;
-      }
-
-      const idx = state.records.findIndex((r) => String(r.id) === String(updatedRec.id));
-      if (idx !== -1) {
-        state.records[idx] = { ...state.records[idx], ...updatedRec };
-      }
-      saveLocalRecordsForDept(state.currentDept, state.records);
-      renderDashboardAndHistory();
     }
 
     /**
