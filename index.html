@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกข้อมูลผู้ป่วยผลกระทบจาก PM2.5 | OPD • ER • PCU หนองหาร</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Chakra Petch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Chakra Petch', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body, button, input, select, textarea {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Smooth fade animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-7 text-white text-center relative">
+        <div class="w-16 h-16 mx-auto bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-3 shadow-inner">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7.5 3.75h15A2.25 2.25 0 0021.75 16.5v-9a2.25 2.25 0 00-2.25-2.25h-15A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ระบบเฝ้าระวังผู้ป่วย PM2.5</h1>
+        <p class="text-teal-100 text-sm mt-1">สำหรับเจ้าหน้าที่จุดบริการ OPD • ER • PCU หนองหาร</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="p-6 sm:p-8 space-y-6">
+        <!-- Department Selection -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2.5">1. เลือกแผนก / จุดบริการ</label>
+          <div class="grid grid-cols-3 gap-2.5" id="dept-selector">
+            <button type="button" data-dept="OPD" class="dept-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-teal-600 bg-teal-50 text-teal-800 font-semibold transition-all cursor-pointer">
+              <span class="text-lg font-bold">OPD</span>
+              <span class="text-[11px] text-teal-600 font-normal mt-0.5">ผู้ป่วยนอก</span>
+            </button>
+            <button type="button" data-dept="ER" class="dept-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold transition-all cursor-pointer">
+              <span class="text-lg font-bold">ER</span>
+              <span class="text-[11px] text-slate-500 font-normal mt-0.5">ฉุกเฉิน</span>
+            </button>
+            <button type="button" data-dept="PCU หนองหาร" class="dept-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold transition-all cursor-pointer">
+              <span class="text-base font-bold leading-tight">PCU</span>
+              <span class="text-[11px] text-slate-500 font-normal mt-0.5">หนองหาร</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Passcode Input -->
+        <div>
+          <label for="login-passcode" class="block text-sm font-semibold text-slate-700 mb-2">2. กรอกรหัสผ่านเข้าสู่ระบบ</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="login-passcode"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="กรอกรหัสผ่านเจ้าหน้าที่"
+              class="w-full px-4 py-3.5 pr-12 rounded-2xl border border-slate-300 text-center text-lg tracking-[0.25em] font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all"
+              required
+            />
+            <button type="button" id="toggle-passcode" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 rounded-xl" title="แสดง/ซ่อนรหัสผ่าน">
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+          <p id="login-error" class="hidden text-rose-600 text-xs mt-2 text-center font-medium">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-teal-600/25 transition-all cursor-pointer">
+            เข้าสู่ระบบบันทึกข้อมูล
+          </button>
+          <a href="https://praetinee.github.io/JanWorkspace/" class="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200 text-slate-700 font-medium text-sm transition-all shrink-0">
+            <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6" />
+            </svg>
+            <span>Workspace</span>
+          </a>
+        </div>
+
+        <p class="text-center text-xs text-slate-400">
+          ข้อมูลของแต่ละแผนกจะถูกจัดเก็บแยกชีตอัตโนมัติบน Google Sheets
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Active Department -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7.5 3.75h15A2.25 2.25 0 0021.75 16.5v-9a2.25 2.25 0 00-2.25-2.25h-15A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">ทะเบียนผู้ป่วย PM2.5</h1>
+              <span id="header-dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
+                OPD
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">ระบบบันทึกและติดตามผู้ป่วยที่คาดว่าได้รับผลกระทบจากฝุ่น PM2.5</p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Connection Status / Settings Button -->
+          <button id="open-settings-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700" title="ตั้งค่าการเชื่อมต่อ Google Sheet">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="conn-label" class="hidden sm:inline">โหมดทดสอบ (Local)</span>
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <!-- Logout / Switch Dept -->
+          <button id="logout-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+            <span class="hidden sm:inline">เปลี่ยนแผนก / ออก</span>
+          </button>
+
+          <!-- Workspace Redirect Button -->
+          <a href="https://praetinee.github.io/JanWorkspace/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition-all">
+            <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6" />
+            </svg>
+            <span>Workspace</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Quick Setup Banner (Visible only in Local Mode) -->
+      <div id="local-mode-banner" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <div class="text-sm text-amber-900">
+            <p class="font-semibold">ขณะนี้ใช้งานในโหมดทดสอบ (บันทึกในเครื่องชั่วคราว)</p>
+            <p class="text-xs text-amber-700 mt-0.5">สามารถทดลองใช้งานและดึงค่า PM2.5 ได้ทันที หากต้องการให้บันทึกตรงลง Google Sheet อัตโนมัติ ให้กดปุ่มตั้งค่าด้านขวาเพื่อคัดลอกโค้ด Apps Script</p>
+          </div>
+        </div>
+        <button id="banner-settings-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-all cursor-pointer">
+          ตั้งค่า Google Sheet
+        </button>
+      </div>
+
+      <!-- Summary Stats Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">บันทึกทั้งหมด (<span class="stat-dept-name">OPD</span>)</p>
+          <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">ผู้ป่วยวันนี้</p>
+          <p id="stat-today" class="text-2xl sm:text-3xl font-bold text-teal-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Admit (รับไว้รักษา)</p>
+          <p id="stat-admit" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Discharge (กลับบ้าน)</p>
+          <p id="stat-discharge" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="flex bg-slate-200/70 p-1.5 rounded-2xl max-w-md">
+        <button id="tab-form-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          บันทึกข้อมูลใหม่
+        </button>
+        <button id="tab-history-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          ข้อมูลย้อนหลัง
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: NEW PATIENT FORM ==================== -->
+      <section id="tab-form-panel" class="animate-fade-in">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">แบบฟอร์มบันทึกผู้ป่วยที่ได้รับผลกระทบจาก PM2.5</h2>
+              <p class="text-xs text-slate-500">แผนกที่บันทึก: <span class="font-semibold text-teal-700 stat-dept-name">OPD</span></p>
+            </div>
+            <span class="text-xs text-slate-400">* กรุณากรอกข้อมูลให้ครบถ้วน</span>
+          </div>
+
+          <form id="patient-form" class="p-6 space-y-6">
+            <!-- Row 1: Date & Auto PM2.5 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+              <!-- Date -->
+              <div>
+                <label for="f-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  วันที่รับบริการ <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="f-date"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-medium bg-white"
+                />
+                <p class="text-xs text-slate-400 mt-1.5">ค่าเริ่มต้นเป็นวันปัจจุบัน สามารถเลือกวันย้อนหลังได้</p>
+              </div>
+
+              <!-- Auto PM2.5 Card -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="f-pm25" class="block text-sm font-semibold text-slate-700">
+                    ค่า PM2.5 เฉลี่ยประจำวัน (µg/m³)
+                  </label>
+                  <button type="button" id="refresh-pm25-btn" class="text-xs text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1 cursor-pointer">
+                    <svg id="pm25-spin-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    ดึงค่าใหม่
+                  </button>
+                </div>
+                <div id="pm25-box" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-300 bg-slate-50 transition-colors">
+                  <input
+                    type="number"
+                    step="0.1"
+                    id="f-pm25"
+                    placeholder="กำลังดึงข้อมูล..."
+                    class="w-28 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                  <div class="flex-1 min-w-0">
+                    <div id="pm25-level-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                      รอข้อมูล...
+                    </div>
+                    <p id="pm25-source-text" class="text-[11px] text-slate-500 truncate mt-0.5">กำลังเชื่อมต่อชีต PM2.5...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Row 2: HN & Full Name -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div>
+                <label for="f-hn" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  HN (เลขประจำตัว รพ.) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="f-hn"
+                  required
+                  placeholder="เช่น 65001234"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-semibold tracking-wide"
+                />
+                <!-- Smart HN Duplicate / History Alert -->
+                <div id="hn-helper-box" class="hidden mt-2 p-2.5 rounded-xl text-xs"></div>
+              </div>
+
+              <div class="md:col-span-2">
+                <label for="f-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  ชื่อ - นามสกุล <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="f-name"
+                  required
+                  placeholder="เช่น นายสมชาย ใจดี"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Row 3: Age & Phone -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="f-age" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  อายุ (ปี) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="f-age"
+                  min="0"
+                  max="150"
+                  required
+                  placeholder="เช่น 45"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="f-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  เบอร์โทรศัพท์ <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="f-phone"
+                  required
+                  placeholder="เช่น 081-234-5678"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Row 4: ICD-10 Diagnosis Code -->
+            <div>
+              <label for="f-icd10" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                รหัสโรคที่หมอวินิจฉัย (ICD-10) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="f-icd10"
+                required
+                placeholder="พิมพ์รหัสโรค เช่น Z58.1, J45.9, J44.1 หรือคลิกเลือกได้หลายโรคด้านล่าง"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm font-medium"
+              />
+              <!-- Quick-pick common PM2.5 ICD-10 chips (เลือกได้หลายโรค กดซ้ำเพื่อยกเลิก) -->
+              <div class="mt-2.5 flex flex-wrap gap-1.5" id="icd10-chips">
+                <button type="button" data-code="Z58.1 (Exposure to air pollution)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">Z58.1 สัมผัสมลพิษอากาศ</button>
+                <button type="button" data-code="J45.9 (Asthma)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J45.9 หอบหืด</button>
+                <button type="button" data-code="J44.1 (COPD with exacerbation)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J44.1 COPD กำเริบ</button>
+                <button type="button" data-code="J06.9 (Acute URI)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J06.9 ทางเดินหายใจส่วนบน</button>
+                <button type="button" data-code="J20.9 (Acute bronchitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J20.9 หลอดลมอักเสบ</button>
+                <button type="button" data-code="J30.4 (Allergic rhinitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">J30.4 ภูมิแพ้จมูก</button>
+                <button type="button" data-code="H10.9 (Conjunctivitis)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">H10.9 เยื่อบุตาอักเสบ</button>
+                <button type="button" data-code="L50.9 (Urticaria)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">L50.9 ลมพิษ/ผื่นแพ้</button>
+                <button type="button" data-code="I20-I25 (IHD)" class="icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer">I20-I25 หัวใจขาดเลือด</button>
+              </div>
+            </div>
+
+            <!-- Row 5: Admit or Discharge -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">
+                สถานะการรักษา (Admit / Discharge) <span class="text-rose-500">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-3 max-w-md">
+                <label class="cursor-pointer">
+                  <input type="radio" name="f-status" value="Discharge" class="peer sr-only" checked />
+                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition-all">
+                    <p class="font-bold text-slate-700 peer-checked:text-emerald-800">Discharge</p>
+                    <p class="text-xs text-slate-500 mt-0.5">จำหน่าย / กลับบ้าน</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="f-status" value="Admit" class="peer sr-only" />
+                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 text-center transition-all">
+                    <p class="font-bold text-slate-700 peer-checked:text-rose-800">Admit</p>
+                    <p class="text-xs text-slate-500 mt-0.5">รับไว้รักษาใน รพ.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
+              <button type="button" id="reset-form-btn" class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                ล้างแบบฟอร์ม
+              </button>
+              <button type="submit" id="submit-btn" class="px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-teal-600/20 flex items-center gap-2 transition-all cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                <span>บันทึกข้อมูล</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: HISTORY (READ-ONLY BY DEFAULT) ==================== -->
+      <section id="tab-history-panel" class="hidden animate-fade-in space-y-4">
+        <!-- Filters Bar -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <!-- Search -->
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="ค้นหา HN, ชื่อ-นามสกุล, รหัสโรค..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+            <!-- Date filter -->
+            <input
+              type="date"
+              id="filter-date"
+              title="กรองตามวันที่"
+              class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+            />
+            <!-- Status filter -->
+            <select id="filter-status" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+              <option value="ALL">สถานะทั้งหมด</option>
+              <option value="Admit">Admit เท่านั้น</option>
+              <option value="Discharge">Discharge เท่านั้น</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="clear-filters-btn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+              ล้างตัวกรอง
+            </button>
+            <button id="sync-history-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              รีเฟรช
+            </button>
+            <button id="export-csv-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Read-only info strip -->
+        <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            คลิกที่รายการเพื่อเปิดดูรายละเอียดแบบ <strong>อ่านอย่างเดียว (Read-Only)</strong> หากต้องการแก้ไขให้กดปุ่ม "แก้ไขข้อมูล" ด้านใน
+          </span>
+          <span id="history-count-label" class="font-semibold text-slate-600">0 รายการ</span>
+        </div>
+
+        <!-- Records Table / List Container -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                  <th class="py-3.5 px-4">วันที่</th>
+                  <th class="py-3.5 px-4">HN</th>
+                  <th class="py-3.5 px-4">ชื่อ - นามสกุล</th>
+                  <th class="py-3.5 px-4 hidden sm:table-cell">อายุ</th>
+                  <th class="py-3.5 px-4 hidden md:table-cell">รหัสโรค</th>
+                  <th class="py-3.5 px-4">สถานะ</th>
+                  <th class="py-3.5 px-4">PM2.5</th>
+                  <th class="py-3.5 px-4 text-right">รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Empty State -->
+          <div id="history-empty" class="hidden py-14 px-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+            </div>
+            <p class="font-semibold text-slate-600">ยังไม่มีข้อมูลผู้ป่วยในแผนกนี้</p>
+            <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนเงื่อนไขการค้นหา หรือไปที่แท็บ "บันทึกข้อมูลใหม่"</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== READ-ONLY / EDIT RECORD MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-fade-in">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button type="submit" id="login-submit-btn" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-teal-600/25 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            เข้าสู่ระบบบันทึกข้อมูล
+          </button>
+          <a href="https://praetinee.github.io/JanWorkspace/" class="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200 text-slate-700 font-medium text-sm transition-all shrink-0">
+            <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6" />
+            </svg>
+            <span>Workspace</span>
+          </a>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-400">
+          <span>ตรวจสอบสิทธิ์ผ่าน Google Apps Script</span>
+          <button type="button" id="login-settings-btn" class="text-teal-600 hover:text-teal-800 font-semibold underline underline-offset-2 cursor-pointer">
+            ตั้งค่า Google Sheet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE SHEET SETUP MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-fade-in">
+      <div class="px-6 py-4 bg-teal-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">ตั้งค่าการเชื่อมต่อ Google Sheet อัตโนมัติ</h3>
+          <p class="text-xs text-teal-100">ใช้ Google Apps Script เพื่อบันทึก แก้ไข และดึงข้อมูลแยกตามแผนก</p>
+        </div>
+        <button id="close-settings-modal" type="button" class="p-2 rounded-xl text-teal-100 hover:text-white hover:bg-white/10 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[78vh] overflow-y-auto text-sm">
+        <!-- Web App URL Input -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <label for="gas-url-input" class="block font-bold text-slate-800">
+            Web App URL ของ Google Apps Script
+          </label>
+          <input
+            type="url"
+            id="gas-url-input"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-500">หากเว้นว่างไว้ ระบบจะทำงานในโหมดทดสอบ (Local Storage)</p>
+            <button type="button" id="save-gas-url-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+              บันทึกและเชื่อมต่อ
+            </button>
+          </div>
+        </div>
+
+        <!-- Step by Step Instructions -->
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-slate-800">วิธีติดตั้ง Google Apps Script (ทำครั้งเดียว ใช้ได้ถาวร)</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600">
+            <li>สร้างหรือเปิดไฟล์ <strong>Google Sheet</strong> ที่ต้องการใช้เก็บข้อมูลผู้ป่วย</li>
+            <li>ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
+            <li>ลบโค้ดเดิมออกทั้งหมด แล้ววางโค้ดด้านล่างนี้ลงไป กดปุ่ม <strong>บันทึก (Ctrl+S)</strong></li>
+            <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong></li>
+            <li>เลือกประเภทเป็น <strong>เว็บแอป (Web app)</strong> &rarr; ช่อง "ผู้ที่มีสิทธิ์เข้าถึง" เลือก <strong>ทุกคน (Anyone)</strong> &rarr; กด Deploy และอนุญาตสิทธิ์</li>
+            <li>คัดลอก <strong>Web app URL</strong> ที่ได้ มาวางในช่องด้านบน แล้วกด "บันทึกและเชื่อมต่อ"</li>
+          </ol>
+        </div>
+
+        <!-- Copyable Apps Script Code -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">โค้ด Google Apps Script (Code.gs)</span>
+            <button type="button" id="copy-gas-code-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              คัดลอกโค้ด
+            </button>
+          </div>
+          <textarea id="gas-code-area" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] leading-relaxed focus:outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * CONFIGURATION & CONSTANTS
+     * ============================================================================
+     * หมายเหตุ: ย้ายรหัสผ่าน (11130) ไปตรวจสอบที่ฝั่ง Google Apps Script แล้ว
+     * เพื่อความปลอดภัยเมื่อนำไฟล์ HTML ขึ้น GitHub Pages (Public)
+     */
+
+    // แหล่งข้อมูล PM2.5 จาก Google Sheets ที่ผู้ใช้กำหนด
+    const PM25_SHEET_ID = '1-Une9oA0-ln6ApbhwaXFNpkniAvX7g1K9pNR800MJwQ';
+    const PM25_LOG_GID = '1935007940';    // ชีต PM2.5 Log (รายชั่วโมง - ใช้คำนวณเฉลี่ยวันปัจจุบัน)
+    const PM25_DAILY_GID = '1805220902';  // ชีต Daily PM2.5 (ค่าเฉลี่ยรายวัน - วันย้อนหลัง)
+
+    // หาก Deploy Apps Script เสร็จแล้ว ให้นำ Web App URL มาวางในเครื่องหมายคำพูดด้านล่างนี้
+    const DEFAULT_GAS_WEBAPP_URL = '';
+
+    // Keys สำหรับ LocalStorage & SessionStorage
+    const STORAGE_KEY_RECORDS = 'pm25_patient_records_v1';
+    const STORAGE_KEY_GAS_URL = 'pm25_gas_webapp_url_v1';
+    const SESSION_KEY_AUTH = 'pm25_auth_session_v1';
+
+    // สถานะของแอปพลิเคชัน
+    const state = {
+      selectedLoginDept: 'OPD',
+      currentDept: null,
+      passcode: null,       // เก็บรหัสผ่านที่ผ่านการยืนยันจาก Apps Script ในเซสชันนี้
+      records: [],          // ข้อมูลผู้ป่วยของแผนกปัจจุบัน
+      pm25DailyCache: null, // แคชข้อมูลชีต Daily PM2.5
+      pm25LogCache: null,   // แคชข้อมูลชีต PM2.5 Log
+      currentPm25Source: '',
+      activeModalRecord: null,
+      isEditMode: false,
+    };
+
+    /**
+     * ============================================================================
+     * GOOGLE APPS SCRIPT TEMPLATE (ตรวจสอบรหัสผ่าน 11130 ฝั่ง Server)
+     * ============================================================================
+     */
+    const GAS_CODE_TEMPLATE = `// ===== โค้ด Google Apps Script สำหรับระบบบันทึกผู้ป่วย PM2.5 =====
+// รหัสผ่านเข้าใช้งานถูกเก็บและตรวจสอบที่ฝั่ง Server เท่านั้น (ไม่แสดงในไฟล์ HTML)
+const ACCESS_PASSCODE = '11130';
+
+const PM25_SPREADSHEET_ID = '${PM25_SHEET_ID}';
+const PM25_DAILY_SHEET_NAME = 'Daily PM2.5';
+const PM25_LOG_SHEET_NAME = 'PM2.5 Log';
+const HEADERS = ['Record_ID','วันที่','HN','ชื่อ-นามสกุล','อายุ','เบอร์โทร','รหัสโรค','สถานะ','PM2.5_เฉลี่ย','แหล่งที่มา_PM2.5','เวลาที่บันทึก','แก้ไขล่าสุด'];
+
+function isAuthorized(passcode) {
+  return String(passcode || '').trim() === ACCESS_PASSCODE;
+}
+
+function getOrCreateDeptSheet(deptName) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(deptName);
+  if (!sheet) {
+    sheet = ss.insertSheet(deptName);
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#0f766e').setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const passcode = e.parameter.passcode || '';
+    if (!isAuthorized(passcode)) {
+      return jsonResponse({ ok: false, unauthorized: true, error: 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง' });
+    }
+
+    const action = (e.parameter.action || 'list').toLowerCase();
+    if (action === 'auth') {
+      return jsonResponse({ ok: true, message: 'ยืนยันตัวตนสำเร็จ' });
+    }
+
+    if (action === 'pm25') {
+      const targetDate = e.parameter.date; // YYYY-MM-DD
+      const result = fetchPm25ServerSide(targetDate);
+      return jsonResponse({ ok: true, data: result });
+    }
+
+    const dept = e.parameter.dept || 'OPD';
+    const sheet = getOrCreateDeptSheet(dept);
+    const values = sheet.getDataRange().getValues();
+    const rows = [];
+    for (let i = 1; i < values.length; i++) {
+      const r = values[i];
+      if (!r[0] && !r[2]) continue;
+      rows.push({
+        id: String(r[0] || ('ROW-' + i)),
+        date: formatDateYMD(r[1]),
+        hn: String(r[2] || ''),
+        name: String(r[3] || ''),
+        age: r[4] !== '' ? Number(r[4]) : '',
+        phone: String(r[5] || ''),
+        icd10: String(r[6] || ''),
+        status: String(r[7] || 'Discharge'),
+        pm25: r[8] !== '' && r[8] !== null ? Number(r[8]) : '',
+        pm25Source: String(r[9] || ''),
+        createdAt: String(r[10] || ''),
+        updatedAt: String(r[11] || ''),
+        dept: dept
+      });
+    }
+    return jsonResponse({ ok: true, records: rows.reverse() });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (!isAuthorized(payload.passcode)) {
+      return jsonResponse({ ok: false, unauthorized: true, error: 'รหัสผ่านไม่ถูกต้อง ไม่มีสิทธิ์บันทึกข้อมูล' });
+    }
+
+    const action = payload.action || 'create';
+    const dept = payload.dept || 'OPD';
+    const rec = payload.record;
+    const sheet = getOrCreateDeptSheet(dept);
+    const nowStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+
+    if (action === 'create') {
+      const id = rec.id || ('PM-' + Date.now());
+      sheet.appendRow([
+        id, rec.date, "'" + rec.hn, rec.name, rec.age, "'" + rec.phone,
+        rec.icd10, rec.status, rec.pm25, rec.pm25Source || '', nowStr, nowStr
+      ]);
+      return jsonResponse({ ok: true, id: id, createdAt: nowStr, updatedAt: nowStr });
+    }
+
+    if (action === 'update') {
+      const data = sheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]) === String(rec.id)) {
+          const rowNum = i + 1;
+          sheet.getRange(rowNum, 2, 1, 9).setValues([[
+            rec.date, "'" + rec.hn, rec.name, rec.age, "'" + rec.phone,
+            rec.icd10, rec.status, rec.pm25, rec.pm25Source || ''
+          ]]);
+          sheet.getRange(rowNum, 12).setValue(nowStr);
+          return jsonResponse({ ok: true, updatedAt: nowStr });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'ไม่พบข้อมูลที่ต้องการแก้ไข' });
+    }
+    return jsonResponse({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  }
+}
+
+function fetchPm25ServerSide(targetDate) {
+  const pmSS = SpreadsheetApp.openById(PM25_SPREADSHEET_ID);
+  const todayStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+
+  // 1. หากเป็นวันย้อนหลัง หาจาก Daily PM2.5 ก่อน
+  if (targetDate !== todayStr) {
+    const dailySheet = pmSS.getSheetByName(PM25_DAILY_SHEET_NAME);
+    if (dailySheet) {
+      const vals = dailySheet.getDataRange().getValues();
+      const pmCol = detectPmCol(vals[0]);
+      for (let i = 1; i < vals.length; i++) {
+        if (formatDateYMD(vals[i][0]) === targetDate) {
+          const num = parseFloat(vals[i][pmCol]);
+          if (!isNaN(num)) return { value: Number(num.toFixed(1)), source: 'Daily PM2.5 (Apps Script)' };
+        }
+      }
+    }
+  }
+
+  // 2. วันปัจจุบัน หรือไม่พบใน Daily ให้คำนวณเฉลี่ยจาก PM2.5 Log
+  const logSheet = pmSS.getSheetByName(PM25_LOG_SHEET_NAME);
+  if (logSheet) {
+    const vals = logSheet.getDataRange().getValues();
+    const pmCol = detectPmCol(vals[0]);
+    let sum = 0, count = 0;
+    for (let i = 1; i < vals.length; i++) {
+      if (formatDateYMD(vals[i][0]) === targetDate) {
+        const num = parseFloat(vals[i][pmCol]);
+        if (!isNaN(num)) { sum += num; count++; }
+      }
+    }
+    if (count > 0) {
+      return { value: Number((sum / count).toFixed(1)), source: 'เฉลี่ยจาก PM2.5 Log (' + count + ' รายการ)' };
+    }
+  }
+  return { value: null, source: 'ไม่พบข้อมูล PM2.5 สำหรับวันที่นี้' };
+}
+
+function detectPmCol(headerRow) {
+  if (!headerRow) return 1;
+  for (let i = 0; i < headerRow.length; i++) {
+    const h = String(headerRow[i]).toLowerCase();
+    if (h.includes('pm2.5') || h.includes('pm25') || h.includes('pm 2.5') || h.includes('avg') || h.includes('เฉลี่ย')) return i;
+  }
+  return 1;
+}
+
+function formatDateYMD(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    let y = val.getFullYear();
+    if (y > 2400) y -= 543;
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+  const s = String(val).trim();
+  const iso = s.match(/(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  if (iso) {
+    let y = parseInt(iso[1], 10); if (y > 2400) y -= 543;
+    return y + '-' + iso[2].padStart(2,'0') + '-' + iso[3].padStart(2,'0');
+  }
+  const dmy = s.match(/(\\d{1,2})[\\/\\-](\\d{1,2})[\\/\\-](\\d{4})/);
+  if (dmy) {
+    let y = parseInt(dmy[3], 10); if (y > 2400) y -= 543;
+    return y + '-' + dmy[2].padStart(2,'0') + '-' + dmy[1].padStart(2,'0');
+  }
+  return s.slice(0, 10);
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    /**
+     * ============================================================================
+     * UTILITY FUNCTIONS
+     * ============================================================================
+     */
+    function getGasUrl() {
+      return localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
+    }
+
+    function getTodayYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatThaiDate(ymd) {
+      if (!ymd) return '-';
+      const parts = ymd.split('-');
+      if (parts.length !== 3) return ymd;
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const y = parseInt(parts[0], 10) + 543;
+      const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+      const d = parseInt(parts[2], 10);
+      return `${d} ${m} ${y}`;
+    }
+
+    function getNowTimestamp() {
+      const now = new Date();
+      return now.toLocaleString('th-TH', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    /**
+     * แปลงค่า PM2.5 เป็นระดับคุณภาพอากาศตามเกณฑ์กรมควบคุมมลพิษ (ประเทศไทย)
+     */
+    function getPm25LevelInfo(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) {
+        return { label: 'ไม่มีข้อมูล', badgeClass: 'bg-slate-200 text-slate-600', boxClass: 'border-slate-300 bg-slate-50' };
+      }
+      if (num <= 15.0) {
+        return { label: 'ดีมาก', badgeClass: 'bg-sky-100 text-sky-800', boxClass: 'border-sky-300 bg-sky-50/60' };
+      }
+      if (num <= 25.0) {
+        return { label: 'ดี', badgeClass: 'bg-emerald-100 text-emerald-800', boxClass: 'border-emerald-300 bg-emerald-50/60' };
+      }
+      if (num <= 37.5) {
+        return { label: 'ปานกลาง', badgeClass: 'bg-amber-100 text-amber-800', boxClass: 'border-amber-300 bg-amber-50/60' };
+      }
+      if (num <= 75.0) {
+        return { label: 'เริ่มมีผลกระทบ', badgeClass: 'bg-orange-100 text-orange-800', boxClass: 'border-orange-300 bg-orange-50/60' };
+      }
+      return { label: 'มีผลกระทบต่อสุขภาพ', badgeClass: 'bg-rose-100 text-rose-800', boxClass: 'border-rose-300 bg-rose-50/60' };
+    }
+
+    /**
+     * แสดง Toast Notification (ไม่ใช้ alert())
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-teal-700 text-white border-teal-600',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        info: 'bg-slate-800 text-white border-slate-700',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium flex items-center gap-2.5 animate-fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * ============================================================================
+     * PM2.5 AUTO-FETCH ENGINE (ดึงจาก Daily PM2.5 และคำนวณเฉลี่ยจาก PM2.5 Log)
+     * ============================================================================
+     */
+
+    /**
+     * แปลงค่าวันที่จาก Google Visualization API (gviz/tq) ให้เป็น YYYY-MM-DD
+     */
+    function parseGvizDateCell(cell) {
+      if (!cell) return null;
+      const v = cell.v;
+      const f = cell.f;
+
+      // กรณี Google Sheet ส่งมาเป็น Date(YYYY,M,D) หรือ Date(YYYY,M,D,h,m,s)
+      if (typeof v === 'string' && v.startsWith('Date(')) {
+        const nums = v.match(/\d+/g);
+        if (nums && nums.length >= 3) {
+          let y = parseInt(nums[0], 10);
+          if (y > 2400) y -= 543;
+          const m = String(parseInt(nums[1], 10) + 1).padStart(2, '0');
+          const d = String(parseInt(nums[2], 10)).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      }
+
+      // กรณีเป็นข้อความ (รองรับ YYYY-MM-DD และ DD/MM/YYYY ทั้ง ค.ศ. และ พ.ศ.)
+      const text = String(f || v || '').trim();
+      if (!text) return null;
+
+      const isoMatch = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        let y = parseInt(isoMatch[1], 10);
+        if (y > 2400) y -= 543;
+        return `${y}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+
+      const slashMatch = text.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (slashMatch) {
+        let p1 = parseInt(slashMatch[1], 10);
+        let p2 = parseInt(slashMatch[2], 10);
+        let y = parseInt(slashMatch[3], 10);
+        if (y > 2400) y -= 543;
+        // หากตัวแรก > 12 แปลว่าเป็น DD/MM/YYYY แน่นอน; ปกติชีตไทยใช้ DD/MM/YYYY
+        let day = p1, month = p2;
+        if (p2 > 12 && p1 <= 12) {
+          month = p1; day = p2;
+        }
+        return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+
+      return null;
+    }
+
+    /**
+     * ดึงข้อมูลชีตผ่าน Google Visualization API (ไม่ต้องใช้ API Key หากชีตเปิดสาธารณะ)
+     */
+    async function fetchGvizSheet(gid) {
+      const url = `https://docs.google.com/spreadsheets/d/${PM25_SHEET_ID}/gviz/tq?tqx=out:json&gid=${gid}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('ไม่สามารถเข้าถึงชีต PM2.5 ได้');
+      const text = await res.text();
+      // ตัดส่วน wrapper google.visualization.Query.setResponse(...)
+      const startIdx = text.indexOf('{');
+      const endIdx = text.lastIndexOf('}');
+      if (startIdx === -1 || endIdx === -1) throw new Error('รูปแบบข้อมูลชีตไม่ถูกต้อง');
+      const json = JSON.parse(text.slice(startIdx, endIdx + 1));
+      if (!json.table) throw new Error('ไม่พบตารางข้อมูลในชีต');
+      return json.table;
+    }
+
+    /**
+     * ค้นหาดัชนีคอลัมน์ที่เป็นค่า PM2.5 โดยอัตโนมัติ
+     */
+    function detectPm25ColumnIndex(table) {
+      const cols = table.cols || [];
+      for (let i = 0; i < cols.length; i++) {
+        const label = String(cols[i].label || '').toLowerCase();
+        if (label.includes('pm2.5') || label.includes('pm25') || label.includes('pm 2.5') || label.includes('avg') || label.includes('เฉลี่ย') || label.includes('ฝุ่น')) {
+          return i;
+        }
+      }
+      // ตรวจแถวแรกเผื่อหัวตารางอยู่ในแถวข้อมูล
+      if (table.rows && table.rows.length > 0 && table.rows[0].c) {
+        for (let i = 0; i < table.rows[0].c.length; i++) {
+          const val = String(table.rows[0].c[i]?.v || '').toLowerCase();
+          if (val.includes('pm2.5') || val.includes('pm25') || val.includes('avg') || val.includes('เฉลี่ย')) {
+            return i;
+          }
+        }
+      }
+      // ค่าเริ่มต้น: คอลัมน์ที่ 2 (index 1) ซึ่งมักอยู่ถัดจากคอลัมน์วันที่/เวลา
+      return cols.length > 1 ? 1 : 0;
+    }
+
+    /**
+     * ดึงค่า PM2.5 เฉลี่ยสำหรับวันที่ที่ระบุ (targetDate: YYYY-MM-DD)
+     * - วันย้อนหลัง: ดึงจากชีต Daily PM2.5 ก่อน (หากไม่มีค่อยคำนวณเฉลี่ยจาก PM2.5 Log)
+     * - วันปัจจุบัน: คำนวณค่าเฉลี่ยจากชีต PM2.5 Log รายชั่วโมง
+     */
+    async function fetchPm25ForDate(targetDate, forceRefresh = false) {
+      const todayStr = getTodayYMD();
+
+      // 1) ลองดึงผ่าน Google Apps Script ก่อนหากผู้ใช้เชื่อมต่อแล้ว (รองรับแม้ชีตไม่เป็นสาธารณะ)
+      const gasUrl = getGasUrl();
+      if (gasUrl && state.passcode) {
+        try {
+          const res = await fetch(`${gasUrl}?action=pm25&date=${encodeURIComponent(targetDate)}&passcode=${encodeURIComponent(state.passcode)}`);
+          const json = await res.json();
+          if (json.ok && json.data && json.data.value !== null && json.data.value !== undefined) {
+            return json.data;
+          }
+        } catch (err) {
+          console.warn('Apps Script PM2.5 proxy fallback to direct gviz:', err);
+        }
+      }
+
+      // 2) ดึงโดยตรงจาก Google Sheet ผ่าน gviz/tq
+      try {
+        // กรณีเป็นวันย้อนหลัง -> ค้นหาจากชีต Daily PM2.5 ก่อน
+        if (targetDate !== todayStr) {
+          if (!state.pm25DailyCache || forceRefresh) {
+            state.pm25DailyCache = await fetchGvizSheet(PM25_DAILY_GID);
+          }
+          const table = state.pm25DailyCache;
+          const pmCol = detectPm25ColumnIndex(table);
+          for (const row of (table.rows || [])) {
+            if (!row.c || !row.c[0]) continue;
+            const rowDate = parseGvizDateCell(row.c[0]);
+            if (rowDate === targetDate) {
+              const rawVal = row.c[pmCol]?.v;
+              const num = parseFloat(rawVal);
+              if (!isNaN(num)) {
+                return {
+                  value: Number(num.toFixed(1)),
+                  source: 'ดึงอัตโนมัติจากชีต Daily PM2.5'
+                };
+              }
+            }
+          }
+        }
+
+        // กรณีเป็นวันปัจจุบัน หรือไม่พบใน Daily PM2.5 -> คำนวณเฉลี่ยจากชีต PM2.5 Log
+        if (!state.pm25LogCache || forceRefresh) {
+          state.pm25LogCache = await fetchGvizSheet(PM25_LOG_GID);
+        }
+        const logTable = state.pm25LogCache;
+        const logPmCol = detectPm25ColumnIndex(logTable);
+        let sum = 0;
+        let count = 0;
+
+        for (const row of (logTable.rows || [])) {
+          if (!row.c || !row.c[0]) continue;
+          const rowDate = parseGvizDateCell(row.c[0]);
+          if (rowDate === targetDate) {
+            const num = parseFloat(row.c[logPmCol]?.v);
+            if (!isNaN(num)) {
+              sum += num;
+              count++;
+            }
+          }
+        }
+
+        if (count > 0) {
+          return {
+            value: Number((sum / count).toFixed(1)),
+            source: `คำนวณเฉลี่ยจาก PM2.5 Log (${count} ชั่วโมง)`
+          };
+        }
+
+        return { value: null, source: 'ไม่พบข้อมูล PM2.5 ของวันที่เลือก (สามารถกรอกเองได้)' };
+      } catch (err) {
+        console.error('PM2.5 direct fetch error:', err);
+        return {
+          value: null,
+          source: 'ไม่สามารถดึงชีต PM2.5 โดยตรงได้ (ตรวจสอบสิทธิ์แชร์ชีต หรือกรอกค่าเอง)'
+        };
+      }
+    }
+
+    /**
+     * อัปเดตกล่องแสดงผล PM2.5 ในหน้าแบบฟอร์มหลัก
+     */
+    async function loadPm25IntoForm(targetDate, forceRefresh = false) {
+      const input = document.getElementById('f-pm25');
+      const badge = document.getElementById('pm25-level-badge');
+      const sourceText = document.getElementById('pm25-source-text');
+      const box = document.getElementById('pm25-box');
+      const spinIcon = document.getElementById('pm25-spin-icon');
+
+      spinIcon.classList.add('animate-spin');
+      sourceText.textContent = 'กำลังดึงค่า PM2.5 อัตโนมัติ...';
+      badge.textContent = 'กำลังโหลด...';
+      badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600';
+
+      const result = await fetchPm25ForDate(targetDate, forceRefresh);
+      spinIcon.classList.remove('animate-spin');
+
+      if (result.value !== null && result.value !== undefined) {
+        input.value = result.value;
+      } else {
+        input.value = '';
+      }
+
+      state.currentPm25Source = result.source;
+      sourceText.textContent = result.source;
+      updatePm25VisualBox(input.value, box, badge);
+    }
+
+    function updatePm25VisualBox(val, boxEl, badgeEl) {
+      const info = getPm25LevelInfo(val);
+      badgeEl.textContent = info.label;
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${info.badgeClass}`;
+      if (boxEl) {
+        boxEl.className = `flex items-center gap-3 p-2.5 rounded-xl border transition-colors ${info.boxClass}`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * DATA STORAGE & GOOGLE SHEET SYNC (แยกข้อมูลตามแผนก)
+     * ============================================================================
+     */
+    function loadLocalRecordsAll() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalRecordsForDept(dept, list) {
+      const all = loadLocalRecordsAll();
+      all[dept] = list;
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(all));
+    }
+
+    async function fetchDepartmentRecords(dept) {
+      const gasUrl = getGasUrl();
+      if (gasUrl) {
+        try {
+          const res = await fetch(`${gasUrl}?action=list&dept=${encodeURIComponent(dept)}&passcode=${encodeURIComponent(state.passcode || '')}`);
+          const json = await res.json();
+          if (json.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          if (json.ok && Array.isArray(json.records)) {
+            state.records = json.records;
+            saveLocalRecordsForDept(dept, json.records);
+            renderDashboardAndHistory();
+            return;
+          }
+          throw new Error(json.error || 'ไม่สามารถโหลดข้อมูลจาก Google Sheet ได้');
+        } catch (err) {
+          showToast('โหลดจาก Google Sheet ไม่สำเร็จ แสดงข้อมูลล่าสุดในเครื่องแทน', 'warning');
+        }
+      }
+      // Fallback / Local Mode
+      const all = loadLocalRecordsAll();
+      state.records = all[dept] || [];
+      renderDashboardAndHistory();
+    }
+
+    async function createRecord(record) {
+      const gasUrl = getGasUrl();
+      const nowStr = getNowTimestamp();
+      const newRec = {
+        ...record,
+        id: 'PM-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        dept: state.currentDept,
+        createdAt: nowStr,
+        updatedAt: nowStr,
+      };
+
+      if (gasUrl) {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'create',
+            dept: state.currentDept,
+            passcode: state.passcode || '',
+            record: newRec,
+          }),
+        });
+        const json = await res.json();
+        if (json.unauthorized) {
+          handleUnauthorized();
+          throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่');
+        }
+        if (!json.ok) throw new Error(json.error || 'บันทึกลง Google Sheet ไม่สำเร็จ');
+        if (json.createdAt) newRec.createdAt = json.createdAt;
+        if (json.updatedAt) newRec.updatedAt = json.updatedAt;
+      }
+
+      state.records.unshift(newRec);
+      saveLocalRecordsForDept(state.currentDept, state.records);
+      renderDashboardAndHistory();
+      return newRec;
+    }
+
+    async function updateRecord(updatedRec) {
+      const gasUrl = getGasUrl();
+      const nowStr = getNowTimestamp();
+      updatedRec.updatedAt = nowStr;
+
+      if (gasUrl) {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'update',
+            dept: state.currentDept,
+            passcode: state.passcode || '',
+            record: updatedRec,
+          }),
+        });
+        const json = await res.json();
+        if (json.unauthorized) {
+          handleUnauthorized();
+          throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่');
+        }
+        if (!json.ok) throw new Error(json.error || 'อัปเดตข้อมูลบน Google Sheet ไม่สำเร็จ');
+        if (json.updatedAt) updatedRec.updatedAt = json.updatedAt;
+      }
+
+      const idx = state.records.findIndex((r) => String(r.id) === String(updatedRec.id));
+      if (idx !== -1) {
+        state.records[idx] = { ...state.records[idx], ...updatedRec };
+      }
+      saveLocalRecordsForDept(state.currentDept, state.records);
+      renderDashboardAndHistory();
+    }
+
+    function handleUnauthorized() {
+      sessionStorage.removeItem(SESSION_KEY_AUTH);
+      state.currentDept = null;
+      state.passcode = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('เซสชันหมดอายุหรือรหัสผ่านไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่', 'error');
+    }
+          throw new Error(json.error || 'ไม่สามารถโหลดข้อมูลจาก Google Sheet ได้');
+        } catch (err) {
+          showToast('โหลดจาก Google Sheet ไม่สำเร็จ แสดงข้อมูลล่าสุดในเครื่องแทน', 'warning');
+        }
+      }
+      // Fallback / Local Mode
+      const all = loadLocalRecordsAll();
+      state.records = all[dept] || [];
+      renderDashboardAndHistory();
+    }
+
+    async function createRecord(record) {
+      const gasUrl = getGasUrl();
+      const nowStr = getNowTimestamp();
+      const newRec = {
+        ...record,
+        id: 'PM-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        dept: state.currentDept,
+        createdAt: nowStr,
+        updatedAt: nowStr,
+      };
+
+      if (gasUrl) {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'create', dept: state.currentDept, record: newRec }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'บันทึกลง Google Sheet ไม่สำเร็จ');
+        if (json.createdAt) newRec.createdAt = json.createdAt;
+        if (json.updatedAt) newRec.updatedAt = json.updatedAt;
+      }
+
+      state.records.unshift(newRec);
+      saveLocalRecordsForDept(state.currentDept, state.records);
+      renderDashboardAndHistory();
+      return newRec;
+    }
+
+    async function updateRecord(updatedRec) {
+      const gasUrl = getGasUrl();
+      const nowStr = getNowTimestamp();
+      updatedRec.updatedAt = nowStr;
+
+      if (gasUrl) {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'update', dept: state.currentDept, record: updatedRec }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'อัปเดตข้อมูลบน Google Sheet ไม่สำเร็จ');
+        if (json.updatedAt) updatedRec.updatedAt = json.updatedAt;
+      }
+
+      const idx = state.records.findIndex((r) => String(r.id) === String(updatedRec.id));
+      if (idx !== -1) {
+        state.records[idx] = { ...state.records[idx], ...updatedRec };
+      }
+      saveLocalRecordsForDept(state.currentDept, state.records);
+      renderDashboardAndHistory();
+    }
+
+    /**
+     * ============================================================================
+     * RENDERING UI (STATS, TABLE, MODAL, CONNECTION STATUS)
+     * ============================================================================
+     */
+    function updateConnectionUI() {
+      const connected = Boolean(getGasUrl());
+      const dot = document.getElementById('conn-dot');
+      const label = document.getElementById('conn-label');
+      const banner = document.getElementById('local-mode-banner');
+
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'เชื่อมต่อ Google Sheet แล้ว';
+        banner.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'โหมดทดสอบ (Local)';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function renderDashboardAndHistory() {
+      const today = getTodayYMD();
+      const total = state.records.length;
+      const todayCount = state.records.filter((r) => r.date === today).length;
+      const admitCount = state.records.filter((r) => r.status === 'Admit').length;
+      const dischargeCount = state.records.filter((r) => r.status === 'Discharge').length;
+
+      document.getElementById('stat-total').textContent = total.toLocaleString();
+      document.getElementById('stat-today').textContent = todayCount.toLocaleString();
+      document.getElementById('stat-admit').textContent = admitCount.toLocaleString();
+      document.getElementById('stat-discharge').textContent = dischargeCount.toLocaleString();
+
+      renderHistoryTable();
+    }
+
+    function getFilteredRecords() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const dateFilter = document.getElementById('filter-date').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      return state.records.filter((r) => {
+        if (dateFilter && r.date !== dateFilter) return false;
+        if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+        if (q) {
+          const hay = `${r.hn} ${r.name} ${r.icd10} ${r.phone}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-tbody');
+      const emptyEl = document.getElementById('history-empty');
+      const countLabel = document.getElementById('history-count-label');
+      const filtered = getFilteredRecords();
+
+      countLabel.textContent = `แสดง ${filtered.length} จาก ${state.records.length} รายการ`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map((rec) => {
+        const pmInfo = getPm25LevelInfo(rec.pm25);
+        const statusBadge = rec.status === 'Admit'
+          ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Admit</span>`
+          : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Discharge</span>`;
+
+        const pmDisplay = (rec.pm25 !== '' && rec.pm25 !== null && rec.pm25 !== undefined)
+          ? `<span class="inline-flex px-2 py-0.5 rounded-lg text-xs font-bold ${pmInfo.badgeClass}">${escapeHtml(rec.pm25)}</span>`
+          : `<span class="text-slate-400 text-xs">-</span>`;
+
+        return `
+          <tr data-id="${escapeHtml(rec.id)}" class="hover:bg-teal-50/50 transition-colors cursor-pointer group">
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700 font-medium">${escapeHtml(formatThaiDate(rec.date))}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap font-bold text-slate-800">${escapeHtml(rec.hn)}</td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">
+              <div>${escapeHtml(rec.name)}</div>
+              <div class="text-xs text-slate-400 md:hidden">${escapeHtml(rec.icd10)}</div>
+            </td>
+            <td class="py-3.5 px-4 hidden sm:table-cell text-slate-600">${escapeHtml(rec.age)} ปี</td>
+            <td class="py-3.5 px-4 hidden md:table-cell text-slate-600 font-medium">${escapeHtml(rec.icd10)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${pmDisplay}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 group-hover:bg-teal-600 group-hover:text-white text-slate-700 transition-colors">
+                เปิดดู
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ตรวจสอบ HN อัตโนมัติ (เตือนหากมี HN ซ้ำในวันเดียวกัน หรือช่วยดึงชื่อ/อายุ/เบอร์โทรเดิมมาเติมให้)
+     */
+    function checkHnHelper() {
+      const hnVal = document.getElementById('f-hn').value.trim();
+      const dateVal = document.getElementById('f-date').value;
+      const box = document.getElementById('hn-helper-box');
+
+      if (!hnVal) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = state.records.filter((r) => String(r.hn).trim() === hnVal);
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const sameDay = matches.find((r) => r.date === dateVal);
+      const latest = matches[0];
+
+      if (sameDay) {
+        box.className = 'mt-2 p-2.5 rounded-xl text-xs bg-rose-50 border border-rose-200 text-rose-800';
+        box.innerHTML = `
+          <div class="font-semibold">พบ HN นี้ถูกบันทึกแล้วในวันที่ ${escapeHtml(formatThaiDate(dateVal))}</div>
+          <div class="mt-0.5 text-rose-700">${escapeHtml(sameDay.name)} (${escapeHtml(sameDay.icd10)})</div>
+        `;
+      } else {
+        box.className = 'mt-2 p-2.5 rounded-xl text-xs bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-between gap-2';
+        box.innerHTML = `
+          <div>
+            <span class="font-semibold">พบประวัติเดิม:</span> ${escapeHtml(latest.name)} (${escapeHtml(latest.age)} ปี)
+          </div>
+          <button type="button" id="autofill-hn-btn" class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">
+            ดึงข้อมูลเดิม
+          </button>
+        `;
+        document.getElementById('autofill-hn-btn').addEventListener('click', () => {
+          document.getElementById('f-name').value = latest.name || '';
+          document.getElementById('f-age').value = latest.age ?? '';
+          document.getElementById('f-phone').value = latest.phone || '';
+          showToast('ดึงชื่อ อายุ และเบอร์โทรจากประวัติเดิมเรียบร้อย', 'info');
+        });
+      }
+      box.classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * READ-ONLY / EDIT MODAL LOGIC
+     * ============================================================================
+     */
+    function openDetailModal(record) {
+      state.activeModalRecord = { ...record };
+      document.getElementById('m-id').value = record.id;
+      document.getElementById('m-date').value = record.date || '';
+      document.getElementById('m-pm25').value = record.pm25 ?? '';
+      document.getElementById('m-hn').value = record.hn || '';
+      document.getElementById('m-name').value = record.name || '';
+      document.getElementById('m-age').value = record.age ?? '';
+      document.getElementById('m-phone').value = record.phone || '';
+      document.getElementById('m-icd10').value = record.icd10 || '';
+      document.getElementById('m-status').value = record.status || 'Discharge';
+      document.getElementById('m-meta-created').textContent = `บันทึกเมื่อ: ${record.createdAt || '-'}`;
+      document.getElementById('m-meta-updated').textContent = `แก้ไขล่าสุด: ${record.updatedAt || '-'}`;
+
+      const pmInfo = getPm25LevelInfo(record.pm25);
+      const pmBadge = document.getElementById('m-pm25-badge');
+      pmBadge.textContent = pmInfo.label;
+      pmBadge.className = `shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold ${pmInfo.badgeClass}`;
+
+      setModalEditMode(false);
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function setModalEditMode(editable) {
+      state.isEditMode = editable;
+      const fields = document.querySelectorAll('.modal-field');
+      const modeBadge = document.getElementById('modal-mode-badge');
+      const readonlyActions = document.getElementById('modal-readonly-actions');
+      const editActions = document.getElementById('modal-edit-actions');
+
+      fields.forEach((el) => {
+        el.disabled = !editable;
+        if (editable) {
+          el.classList.remove('bg-slate-50', 'border-slate-200');
+          el.classList.add('bg-white', 'border-slate-300');
+        } else {
+          el.classList.add('bg-slate-50', 'border-slate-200');
+          el.classList.remove('bg-white', 'border-slate-300');
+        }
+      });
+
+      if (editable) {
+        modeBadge.textContent = '✏️ โหมดแก้ไขข้อมูล';
+        modeBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        readonlyActions.classList.add('hidden');
+        editActions.classList.remove('hidden');
+      } else {
+        modeBadge.textContent = '🔒 อ่านอย่างเดียว (Read-Only)';
+        modeBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+        readonlyActions.classList.remove('hidden');
+        editActions.classList.add('hidden');
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      state.activeModalRecord = null;
+      state.isEditMode = false;
+    }
+
+    /**
+     * ============================================================================
+     * EXPORT CSV (รองรับภาษาไทยใน Excel ด้วย UTF-8 BOM)
+     * ============================================================================
+     */
+    function exportFilteredToCsv() {
+      const rows = getFilteredRecords();
+      if (rows.length === 0) {
+        showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+        return;
+      }
+      const headers = ['แผนก', 'วันที่', 'HN', 'ชื่อ-นามสกุล', 'อายุ', 'เบอร์โทร', 'รหัสโรค', 'สถานะ', 'PM2.5 เฉลี่ย', 'เวลาที่บันทึก'];
+      const csvLines = [headers.join(',')];
+      rows.forEach((r) => {
+        const cols = [
+          state.currentDept, r.date, r.hn, r.name, r.age, r.phone, r.icd10, r.status, r.pm25, r.createdAt
+        ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
+        csvLines.push(cols.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PM25_${state.currentDept}_${getTodayYMD()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * LOGIN & SESSION MANAGEMENT
+     * ============================================================================
+     */
+    function enterWorkspace(dept, passcode) {
+      state.currentDept = dept;
+      state.passcode = passcode;
+      sessionStorage.setItem(SESSION_KEY_AUTH, JSON.stringify({ dept, passcode, ok: true }));
+
+      // อัปเดตป้ายแผนกและสีธีมของป้าย
+      const badge = document.getElementById('header-dept-badge');
+      badge.textContent = dept;
+      if (dept === 'ER') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+      } else if (dept === 'PCU หนองหาร') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200';
+      }
+      document.querySelectorAll('.stat-dept-name').forEach((el) => (el.textContent = dept));
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      updateConnectionUI();
+
+      // ตั้งค่าวันที่เริ่มต้นเป็นวันปัจจุบัน และดึงค่า PM2.5 อัตโนมัติ
+      const today = getTodayYMD();
+      document.getElementById('f-date').value = today;
+      loadPm25IntoForm(today);
+
+      // โหลดข้อมูลผู้ป่วยของแผนกนี้
+      fetchDepartmentRecords(dept);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS INITIALIZATION
+     * ============================================================================
+     */
+    function initEvents() {
+      // 1. เลือกแผนกหน้า Login
+      document.querySelectorAll('.dept-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedLoginDept = btn.dataset.dept;
+          document.querySelectorAll('.dept-btn').forEach((b) => {
+            b.className = 'dept-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold transition-all cursor-pointer';
+          });
+          btn.className = 'dept-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-teal-600 bg-teal-50 text-teal-800 font-semibold transition-all cursor-pointer';
+        });
+      });
+
+      // แสดง/ซ่อนรหัสผ่าน
+      document.getElementById('toggle-passcode').addEventListener('click', () => {
+        const input = document.getElementById('login-passcode');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      // ส่งฟอร์ม Login (ตรวจสอบรหัสผ่านกับ Google Apps Script)
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('login-passcode').value.trim();
+        const errEl = document.getElementById('login-error');
+        const loginBtn = document.getElementById('login-submit-btn');
+        const gasUrl = getGasUrl();
+
+        errEl.classList.add('hidden');
+
+        // หากยังไม่ได้ตั้งค่า Web App URL ให้เข้าโหมดทดสอบ (Local) พร้อมแจ้งเตือน
+        if (!gasUrl) {
+          document.getElementById('login-passcode').value = '';
+          enterWorkspace(state.selectedLoginDept, code);
+          showToast('เข้าสู่โหมดทดสอบ (กรุณาตั้งค่า Google Apps Script เพื่อเปิดตรวจรหัสผ่านและบันทึกข้อมูล)', 'warning');
+          return;
+        }
+
+        const originalText = loginBtn.textContent;
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'กำลังตรวจสอบรหัสผ่าน...';
+
+        try {
+          const res = await fetch(`${gasUrl}?action=auth&passcode=${encodeURIComponent(code)}`);
+          const json = await res.json();
+          if (json.ok) {
+            document.getElementById('login-passcode').value = '';
+            enterWorkspace(state.selectedLoginDept, code);
+            showToast(`ยินดีต้อนรับเจ้าหน้าที่แผนก ${state.selectedLoginDept}`, 'success');
+          } else {
+            errEl.textContent = json.error || 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+            errEl.classList.remove('hidden');
+            document.getElementById('login-passcode').focus();
+          }
+        } catch (err) {
+          errEl.textContent = 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาตรวจสอบ Web App URL';
+          errEl.classList.remove('hidden');
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = originalText;
+        }
+      });
+
+      // ออกจากระบบ / เปลี่ยนแผนก
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY_AUTH);
+        state.currentDept = null;
+        state.passcode = null;
+        document.getElementById('main-app').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+      });
+
+      // สลับแท็บ บันทึกใหม่ / ดูย้อนหลัง
+      const tabFormBtn = document.getElementById('tab-form-btn');
+      const tabHistoryBtn = document.getElementById('tab-history-btn');
+      const tabFormPanel = document.getElementById('tab-form-panel');
+      const tabHistoryPanel = document.getElementById('tab-history-panel');
+
+      tabFormBtn.addEventListener('click', () => {
+        tabFormBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm cursor-pointer flex items-center justify-center gap-2';
+        tabHistoryBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex items-center justify-center gap-2';
+        tabFormPanel.classList.remove('hidden');
+        tabHistoryPanel.classList.add('hidden');
+      });
+
+      tabHistoryBtn.addEventListener('click', () => {
+        tabHistoryBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm cursor-pointer flex items-center justify-center gap-2';
+        tabFormBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex items-center justify-center gap-2';
+        tabHistoryPanel.classList.remove('hidden');
+        tabFormPanel.classList.add('hidden');
+        renderHistoryTable();
+      });
+
+      // เปลี่ยนวันที่ -> ดึงค่า PM2.5 อัตโนมัติ + เช็ค HN ซ้ำ
+      document.getElementById('f-date').addEventListener('change', (e) => {
+        if (e.target.value) {
+          loadPm25IntoForm(e.target.value);
+          checkHnHelper();
+        }
+      });
+
+      // ปุ่มรีเฟรชค่า PM2.5
+      document.getElementById('refresh-pm25-btn').addEventListener('click', () => {
+        const d = document.getElementById('f-date').value || getTodayYMD();
+        loadPm25IntoForm(d, true);
+      });
+
+      // แก้ไขค่า PM2.5 ด้วยมือ -> อัปเดตสีระดับฝุ่นทันที
+      document.getElementById('f-pm25').addEventListener('input', (e) => {
+        updatePm25VisualBox(e.target.value, document.getElementById('pm25-box'), document.getElementById('pm25-level-badge'));
+        state.currentPm25Source = 'ระบุค่าด้วยตนเอง';
+        document.getElementById('pm25-source-text').textContent = 'แก้ไขค่าด้วยตนเอง';
+      });
+
+      // ตรวจสอบ HN เมื่อพิมพ์
+      document.getElementById('f-hn').addEventListener('input', checkHnHelper);
+
+      // อัปเดตสีปุ่มเลือกรหัสโรค ICD-10 ให้ตรงกับค่าที่เลือกอยู่ในช่องกรอก
+      const syncIcdChipStyles = () => {
+        const inputVal = document.getElementById('f-icd10').value;
+        const selectedItems = inputVal
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        document.querySelectorAll('.icd-chip').forEach((chip) => {
+          const isSelected = selectedItems.includes(chip.dataset.code);
+          if (isSelected) {
+            chip.className = 'icd-chip px-2.5 py-1 rounded-lg text-xs bg-teal-600 text-white border border-teal-600 font-semibold shadow-sm transition-colors cursor-pointer';
+          } else {
+            chip.className = 'icd-chip px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 text-slate-700 transition-colors cursor-pointer';
+          }
+        });
+      };
+
+      // ปุ่มเลือกรหัสโรค ICD-10 ด่วน (กด 1 ครั้ง = เลือกหลายโรคได้, กดซ้ำ = ยกเลิกการเลือก)
+      document.querySelectorAll('.icd-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const input = document.getElementById('f-icd10');
+          const code = chip.dataset.code;
+          const items = input.value
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const existingIdx = items.indexOf(code);
+          if (existingIdx !== -1) {
+            items.splice(existingIdx, 1); // กดซ้ำ -> deselected
+          } else {
+            items.push(code); // กด 1 ครั้ง -> selected
+          }
+
+          input.value = items.join(', ');
+          syncIcdChipStyles();
+        });
+      });
+
+      // ซิงก์สถานะปุ่มเมื่อมีการพิมพ์หรือลบในช่องรหัสโรคโดยตรง
+      document.getElementById('f-icd10').addEventListener('input', syncIcdChipStyles);
+
+      // ล้างฟอร์ม
+      document.getElementById('reset-form-btn').addEventListener('click', () => {
+        document.getElementById('patient-form').reset();
+        const today = getTodayYMD();
+        document.getElementById('f-date').value = today;
+        document.getElementById('hn-helper-box').classList.add('hidden');
+        syncIcdChipStyles();
+        loadPm25IntoForm(today);
+      });
+
+      // บันทึกข้อมูลผู้ป่วยใหม่
+      document.getElementById('patient-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submit-btn');
+        const originalHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>กำลังบันทึก...</span>';
+
+        try {
+          const statusChecked = document.querySelector('input[name="f-status"]:checked');
+          const pmValRaw = document.getElementById('f-pm25').value.trim();
+
+          const record = {
+            date: document.getElementById('f-date').value,
+            hn: document.getElementById('f-hn').value.trim(),
+            name: document.getElementById('f-name').value.trim(),
+            age: Number(document.getElementById('f-age').value),
+            phone: document.getElementById('f-phone').value.trim(),
+            icd10: document.getElementById('f-icd10').value.trim(),
+            status: statusChecked ? statusChecked.value : 'Discharge',
+            pm25: pmValRaw !== '' ? Number(pmValRaw) : '',
+            pm25Source: state.currentPm25Source,
+          };
+
+          await createRecord(record);
+          showToast(`บันทึกข้อมูลผู้ป่วย HN ${record.hn} เรียบร้อยแล้ว`, 'success');
+
+          // ล้างเฉพาะช่องข้อมูลผู้ป่วย คงวันที่และค่า PM2.5 ไว้เพื่อบันทึกเคสถัดไปได้เร็ว
+          document.getElementById('f-hn').value = '';
+          document.getElementById('f-name').value = '';
+          document.getElementById('f-age').value = '';
+          document.getElementById('f-phone').value = '';
+          document.getElementById('f-icd10').value = '';
+          document.getElementById('hn-helper-box').classList.add('hidden');
+          syncIcdChipStyles();
+          document.getElementById('f-hn').focus();
+        } catch (err) {
+          showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalHtml;
+        }
+      });
+
+      // ตัวกรองหน้าข้อมูลย้อนหลัง
+      document.getElementById('search-input').addEventListener('input', renderHistoryTable);
+      document.getElementById('filter-date').addEventListener('change', renderHistoryTable);
+      document.getElementById('filter-status').addEventListener('change', renderHistoryTable);
+      document.getElementById('clear-filters-btn').addEventListener('click', () => {
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-date').value = '';
+        document.getElementById('filter-status').value = 'ALL';
+        renderHistoryTable();
+      });
+
+      // ปุ่มรีเฟรชข้อมูลย้อนหลังและส่งออก CSV
+      document.getElementById('sync-history-btn').addEventListener('click', async () => {
+        showToast('กำลังซิงก์ข้อมูลล่าสุด...', 'info');
+        await fetchDepartmentRecords(state.currentDept);
+      });
+      document.getElementById('export-csv-btn').addEventListener('click', exportFilteredToCsv);
+
+      // คลิกแถวในตารางเพื่อเปิดดูแบบ Read-Only
+      document.getElementById('history-tbody').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-id]');
+        if (!row) return;
+        const rec = state.records.find((r) => String(r.id) === String(row.dataset.id));
+        if (rec) openDetailModal(rec);
+      });
+
+      // ควบคุมหน้าต่าง Read-Only / Edit Modal
+      document.getElementById('close-detail-modal').addEventListener('click', closeDetailModal);
+      document.getElementById('modal-close-btn-2').addEventListener('click', closeDetailModal);
+      document.getElementById('enable-edit-btn').addEventListener('click', () => {
+        setModalEditMode(true);
+      });
+      document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+        if (state.activeModalRecord) {
+          openDetailModal(state.activeModalRecord);
+        } else {
+          setModalEditMode(false);
+        }
+      });
+
+      // อัปเดตสีป้าย PM2.5 เมื่อแก้ไขใน Modal
+      document.getElementById('m-pm25').addEventListener('input', (e) => {
+        const pmInfo = getPm25LevelInfo(e.target.value);
+        const pmBadge = document.getElementById('m-pm25-badge');
+        pmBadge.textContent = pmInfo.label;
+        pmBadge.className = `shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold ${pmInfo.badgeClass}`;
+      });
+
+      // บันทึกการแก้ไขข้อมูลใน Modal
+      document.getElementById('edit-record-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isEditMode) return;
+
+        const saveBtn = document.getElementById('save-edit-btn');
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span>กำลังบันทึก...</span>';
+
+        try {
+          const pmRaw = document.getElementById('m-pm25').value.trim();
+          const updated = {
+            ...state.activeModalRecord,
+            id: document.getElementById('m-id').value,
+            date: document.getElementById('m-date').value,
+            pm25: pmRaw !== '' ? Number(pmRaw) : '',
+            hn: document.getElementById('m-hn').value.trim(),
+            name: document.getElementById('m-name').value.trim(),
+            age: Number(document.getElementById('m-age').value),
+            phone: document.getElementById('m-phone').value.trim(),
+            icd10: document.getElementById('m-icd10').value.trim(),
+            status: document.getElementById('m-status').value,
+          };
+          await updateRecord(updated);
+          showToast('บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว', 'success');
+          closeDetailModal();
+        } catch (err) {
+          showToast(err.message || 'ไม่สามารถบันทึกการแก้ไขได้', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = originalHtml;
+        }
+      });
+
+      // ควบคุมหน้าต่างตั้งค่า Google Sheet
+      const openSettingsModal = () => {
+        document.getElementById('gas-url-input').value = getGasUrl();
+        document.getElementById('gas-code-area').value = GAS_CODE_TEMPLATE;
+        document.getElementById('settings-modal').classList.remove('hidden');
+      };
+
+      document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('banner-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('login-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('close-settings-modal').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.add('hidden');
+      });
+
+      document.getElementById('save-gas-url-btn').addEventListener('click', () => {
+        const url = document.getElementById('gas-url-input').value.trim();
+        if (url) {
+          localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+          showToast('บันทึก Web App URL เรียบร้อยแล้ว', 'success');
+        } else {
+          localStorage.removeItem(STORAGE_KEY_GAS_URL);
+          showToast('เปลี่ยนเป็นโหมดทดสอบ (Local Storage)', 'info');
+        }
+        updateConnectionUI();
+        document.getElementById('settings-modal').classList.add('hidden');
+        if (state.currentDept) {
+          fetchDepartmentRecords(state.currentDept);
+        }
+      });
+
+      // คัดลอกโค้ด Apps Script ด้วย document.execCommand('copy')
+      document.getElementById('copy-gas-code-btn').addEventListener('click', () => {
+        const area = document.getElementById('gas-code-area');
+        area.select();
+        area.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast('คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว', 'success');
+        } catch {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากกล่องข้อความ', 'warning');
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * APP BOOTSTRAP
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+
+      // กู้คืนเซสชันเดิมหากเปิดหน้าเดิมอยู่
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY_AUTH) || 'null');
+        if (saved && saved.ok && saved.dept) {
+          enterWorkspace(saved.dept, saved.passcode || '');
+        }
+      } catch {
+        sessionStorage.removeItem(SESSION_KEY_AUTH);
+      }
+    });
+  </script>
+</body>
+</html>
